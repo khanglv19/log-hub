@@ -1,0 +1,7 @@
+{
+  "name": "loghub-docgen",
+  "private": true,
+  "description": "Tạo file docs/LogHub-tai-lieu-du-an.docx",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "docx": "9.7.1" }
+}

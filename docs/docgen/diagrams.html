@@ -1,0 +1,117 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#fff;color:#0f172a}
+.d{width:1400px;padding:40px;box-sizing:border-box}
+.row{display:flex;gap:28px;align-items:stretch}
+.box{border:2px solid #cbd5e1;border-radius:14px;padding:16px 18px;background:#f8fafc}
+.box h3{margin:0 0 8px;font-size:22px}
+.box p,.box li{margin:4px 0;font-size:17px;color:#334155}
+.blue{border-color:#3b82f6;background:#eff6ff}.green{border-color:#16a34a;background:#f0fdf4}
+.amber{border-color:#f59e0b;background:#fffbeb}.red{border-color:#dc2626;background:#fef2f2}.violet{border-color:#7c3aed;background:#f5f3ff}
+.title{font-size:28px;font-weight:700;margin:0 0 24px}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:17px;color:#475569;text-align:center}
+.v{flex-direction:column;padding:6px 0}
+.big{font-size:40px;line-height:1;color:#64748b}
+.mono{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:15px}
+ul{padding-left:20px;margin:0}
+.col{display:flex;flex-direction:column;gap:14px}
+.tag{display:inline-block;background:#e2e8f0;border-radius:6px;padding:1px 8px;font-size:14px;margin:2px 4px 2px 0}
+table{border-collapse:collapse}
+</style></head><body>
+
+<div class="d" id="arch">
+<div class="title">Kiến trúc tổng thể LogHub</div>
+<div class="row">
+  <div class="col" style="width:300px">
+    <div class="box"><h3>HardwareHub (WinUI)</h3><p>Serilog + LogHub.Serilog.Sink</p></div>
+    <div class="box"><h3>Mini Bank, ứng dụng khác</h3><p>Sink .NET hoặc gọi HTTP</p></div>
+    <div class="box"><h3>Người dùng</h3><p>Trình duyệt mở dashboard</p></div>
+  </div>
+  <div class="arrow v" style="width:120px"><div class="big">→</div>POST /api/v1/logs<br>X-Api-Key<br><br><div class="big">→</div>HTTPS</div>
+  <div class="col" style="flex:1">
+    <div class="box violet"><h3>Dashboard Next.js 16 (web/)</h3><p>Trang: Tổng quan, Tìm kiếm, Live tail, Cảnh báo, Ứng dụng, Người dùng</p><p>BFF proxy <span class="mono">/api/backend/*</span>: giữ token trong cookie httpOnly, chuyển tiếp REST và luồng SSE</p></div>
+    <div class="box blue"><h3>LogHub.Api: một tiến trình ASP.NET Core (.NET 10)</h3>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px">
+        <div class="box" style="flex:1;background:#fff"><h3 style="font-size:18px">Ingestion</h3><p>Kiểm tra key, giới hạn tốc độ, hàng đợi, ghi theo lô</p></div>
+        <div class="box" style="flex:1;background:#fff"><h3 style="font-size:18px">Query</h3><p>Tìm kiếm, thống kê, live tail (SSE)</p></div>
+        <div class="box" style="flex:1;background:#fff"><h3 style="font-size:18px">Alerting</h3><p>Luật, đánh giá, gửi Telegram</p></div>
+        <div class="box" style="flex:1;background:#fff"><h3 style="font-size:18px">Management</h3><p>Ứng dụng, API key, người dùng, JWT</p></div>
+      </div>
+      <p style="margin-top:10px">Mọi module chỉ dùng chung <b>LogHub.Shared</b> (kết nối MongoDB, LogDocument, hợp đồng). Ranh giới được test tự động.</p>
+    </div>
+  </div>
+  <div class="arrow v" style="width:110px"><div class="big">⇄</div>Đọc / ghi<br><br><div class="big">←</div>Change<br>Streams</div>
+  <div class="col" style="width:250px">
+    <div class="box green"><h3>MongoDB 9.0</h3><p>Replica set rs0</p><p class="mono">logs<br>log_metrics<br>applications<br>api_keys<br>users<br>refresh_tokens<br>alert_rules<br>alerts<br>alerting_state</p></div>
+    <div class="box amber"><h3>Telegram Bot API</h3><p>Nhận tin cảnh báo</p></div>
+  </div>
+</div>
+</div>
+
+<div class="d" id="ingest">
+<div class="title">Luồng nhận log (Ingestion)</div>
+<div class="row" style="align-items:center">
+  <div class="box" style="width:190px"><h3>Ứng dụng</h3><p>Gửi lô tối đa 1.000 log</p></div><div class="arrow big">→</div>
+  <div class="box blue" style="width:190px"><h3>1. API key</h3><p>SHA-256 + cache 5 phút</p><p>Sai: 401</p></div><div class="arrow big">→</div>
+  <div class="box blue" style="width:190px"><h3>2. Rate limit</h3><p>Token bucket theo key, tính theo số log</p><p>Vượt: 429</p></div><div class="arrow big">→</div>
+  <div class="box blue" style="width:190px"><h3>3. Chuẩn hóa</h3><p>Mức độ, thời gian, tplHash, expireAt</p></div><div class="arrow big">→</div>
+  <div class="box violet" style="width:190px"><h3>4. Hàng đợi</h3><p>Channel 100.000 log</p><p>Trả 202 ngay</p></div>
+</div>
+<div class="row" style="margin-top:26px;align-items:center;justify-content:flex-end">
+  <div class="box red" style="width:330px"><h3>Lỗi ghi</h3><p>Thử lại 200 ms, 1 s, 3 s; vẫn lỗi thì lưu file <span class="mono">failed-batches/</span>, khởi động lại tự nạp</p></div><div class="arrow big">←</div>
+  <div class="box green" style="width:330px"><h3>MongoDB</h3><p><span class="mono">logs</span>: InsertMany không theo thứ tự</p><p><span class="mono">log_metrics</span>: đếm theo phút</p></div><div class="arrow big">←</div>
+  <div class="box violet" style="width:330px"><h3>5. LogBatchWriter (chạy nền)</h3><p>Gom 1.000 log hoặc mỗi 1 giây thì ghi một lần</p></div>
+</div>
+</div>
+
+<div class="d" id="alert">
+<div class="title">Luồng cảnh báo (Event-Driven bằng Change Streams)</div>
+<div class="row" style="align-items:center">
+  <div class="box green" style="width:200px"><h3>logs</h3><p>Log mới được ghi</p></div>
+  <div class="arrow v" style="width:130px"><div class="big">→</div>Change Stream<br>(lọc mức sẵn)</div>
+  <div class="box blue" style="width:300px"><h3>AlertEvaluator</h3><ul><li>So log với từng luật</li><li>Đếm bằng cửa sổ trượt</li><li>Đủ ngưỡng và hết thời gian im lặng: báo (cập nhật nguyên tử)</li><li>Lưu resume token để không sót log</li></ul></div>
+  <div class="arrow v" style="width:90px"><div class="big">→</div>insert</div>
+  <div class="box green" style="width:170px"><h3>alerts</h3><p>Lịch sử cảnh báo</p></div>
+  <div class="arrow v" style="width:130px"><div class="big">→</div>Change Stream<br>+ quét định kỳ</div>
+  <div class="box blue" style="width:260px"><h3>AlertNotifier</h3><ul><li>Nhận việc nguyên tử, không gửi trùng</li><li>Lỗi: gửi lại 30 s, 1, 2, 4 phút</li></ul><p style="margin-top:8px">→ <b>Telegram</b></p></div>
+</div>
+<div class="row" style="margin-top:26px">
+  <div class="box violet" style="flex:1"><h3>Live tail dùng cùng cơ chế</h3><p>Mỗi trình duyệt mở một kết nối Server-Sent Events. Phía sau là một Change Stream trên <span class="mono">logs</span> đã lọc theo ứng dụng, môi trường, mức độ, chữ cần tìm. Log mới hiện lên trong khoảng một giây, không cần hỏi lại CSDL liên tục.</p></div>
+</div>
+</div>
+
+<div class="d" id="db">
+<div class="title">Mô hình dữ liệu MongoDB</div>
+<div class="row">
+  <div class="col" style="width:320px">
+    <div class="box"><h3>applications</h3><p class="mono">_id, slug (unique), name, description, retention{debugDays, informationDays, warningDays}, isActive, createdAt</p></div>
+    <div class="box"><h3>api_keys</h3><p class="mono">_id, appId → applications, env, name, prefix, hash (unique), createdAt, lastUsedAt, revokedAt</p></div>
+  </div>
+  <div class="arrow v" style="width:110px"><div class="big">→</div>app (slug)<br>gắn vào log</div>
+  <div class="col" style="width:380px">
+    <div class="box green"><h3>logs</h3><p class="mono">_id, ts, recvAt, app, env, lvl, tpl, tplHash, msg, ex{type,msg,stack}, src, host, traceId, spanId, props{...}, expireAt (TTL)</p></div>
+    <div class="box green"><h3>log_metrics (time-series)</h3><p class="mono">ts (phút), meta{app, env, lvl}, count</p></div>
+  </div>
+  <div class="arrow v" style="width:110px"><div class="big">→</div>Change<br>Stream</div>
+  <div class="col" style="width:330px">
+    <div class="box amber"><h3>alert_rules</h3><p class="mono">_id, name, enabled, app?, env?, minLevel, contains?, threshold, windowMinutes, cooldownMinutes, telegramChatId?, lastFiredAt</p></div>
+    <div class="box amber"><h3>alerts</h3><p class="mono">_id, ruleId → alert_rules, ruleName, firedAt, app, env, count, sampleMessage, status, notification{status, attempts, nextAttemptAt, lastError}, expireAt</p></div>
+  </div>
+</div>
+<div class="row" style="margin-top:18px">
+  <div class="box" style="width:320px"><h3>users</h3><p class="mono">_id, username (unique), displayName, passwordHash, role, isActive, createdAt, lastLoginAt</p></div>
+  <div class="box" style="width:380px"><h3>refresh_tokens</h3><p class="mono">_id, userId → users, hash (unique), createdAt, expiresAt (TTL), usedAt</p></div>
+  <div class="box" style="width:330px"><h3>alerting_state</h3><p class="mono">_id = "evaluator", token (resume token), savedAt</p></div>
+</div>
+</div>
+<div class="d" id="request">
+<div class="title">Một yêu cầu đi từ giao diện tới CSDL (ví dụ: tìm log)</div>
+<div class="row" style="align-items:center">
+  <div class="box violet" style="width:230px"><h3>1. Trang React</h3><p>log-explorer.tsx gọi <span class="mono">api("/logs?app=...")</span> qua TanStack Query</p></div><div class="arrow big">→</div>
+  <div class="box violet" style="width:250px"><h3>2. BFF Next.js</h3><p>Route <span class="mono">/api/backend/[...path]</span> đọc cookie <span class="mono">lh_at</span>, gắn <span class="mono">Authorization: Bearer</span>. Token hết hạn thì tự làm mới bằng <span class="mono">lh_rt</span></p></div><div class="arrow big">→</div>
+  <div class="box blue" style="width:250px"><h3>3. Endpoint (Api)</h3><p><span class="mono">GET /api/v1/logs</span>, kiểm tra JWT và quyền (Viewer/Admin), kiểm tra tham số</p></div><div class="arrow big">→</div>
+  <div class="box blue" style="width:230px"><h3>4. Service (Application)</h3><p><span class="mono">LogQueryService</span> dựng bộ lọc, phân trang keyset</p></div><div class="arrow big">→</div>
+  <div class="box green" style="width:170px"><h3>5. MongoDB</h3><p>Dùng index phù hợp, trả 100 dòng</p></div>
+</div>
+<p style="font-size:18px;color:#334155;margin-top:22px">Kết quả đi ngược lại dưới dạng JSON. Trình duyệt không bao giờ thấy token: JavaScript chỉ gọi tới cùng tên miền của dashboard, cookie httpOnly do server Next.js đọc.</p>
+</div>
+</body></html>
