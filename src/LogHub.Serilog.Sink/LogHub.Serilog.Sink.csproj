@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <RootNamespace>LogHub.Serilog.Sink</RootNamespace>
+    <PackageId>LogHub.Serilog.Sink</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Serilog sink gửi log theo lô tới LogHub qua HTTP.</Description>
+    <PackageTags>serilog;sink;logging;loghub</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="4.4.2" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LogHub.UnitTests" />
+  </ItemGroup>
+
+</Project>

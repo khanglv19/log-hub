@@ -1,0 +1,6 @@
+<Project>
+  <!-- Ghim bản vá bảo mật cho gói phụ thuộc gián tiếp (Microsoft.IdentityModel.Tokens kéo bản 10.0.2 có lỗ hổng). -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'LogHub.Serilog.Sink'">
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+</Project>

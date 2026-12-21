@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LogHub.Api/LogHub.Api.csproj" />
+    <Project Path="src/LogHub.Serilog.Sink/LogHub.Serilog.Sink.csproj" />
+    <Project Path="src/LogHub.Shared/LogHub.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/LogHub.Ingestion/LogHub.Ingestion.csproj" />
+    <Project Path="src/Modules/LogHub.Management/LogHub.Management.csproj" />
+    <Project Path="src/Modules/LogHub.Query/LogHub.Query.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LogHub.IntegrationTests/LogHub.IntegrationTests.csproj" />
+    <Project Path="tests/LogHub.UnitTests/LogHub.UnitTests.csproj" />
+  </Folder>
+</Solution>
