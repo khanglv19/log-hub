@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Threading.RateLimiting;
+using LogHub.Alerting;
 using LogHub.Api;
 using LogHub.Ingestion;
 using LogHub.Management;
@@ -26,10 +27,11 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<MongoOptions>(builder.Configuration.GetSection(MongoOptions.Section));
 builder.Services.AddLogHubMongo();
 
-// Bốn module của Modular Monolith (Alerting sẽ thêm ở giai đoạn 3).
+// Bốn module của Modular Monolith.
 builder.Services.AddManagementModule(builder.Configuration);
 builder.Services.AddIngestionModule(builder.Configuration);
 builder.Services.AddQueryModule(builder.Configuration);
+builder.Services.AddAlertingModule(builder.Configuration);
 
 // ---- Xác thực người dùng dashboard bằng JWT ----
 var jwt = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();
@@ -111,6 +113,7 @@ app.MapGet("/health", async (IMongoDatabase db, CancellationToken ct) =>
 app.MapManagementEndpoints();
 app.MapIngestionEndpoints();
 app.MapQueryEndpoints();
+app.MapAlertingEndpoints();
 
 app.Run();
 

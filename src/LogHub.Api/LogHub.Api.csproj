@@ -4,6 +4,7 @@
     <ProjectReference Include="..\Modules\LogHub.Ingestion\LogHub.Ingestion.csproj" />
     <ProjectReference Include="..\Modules\LogHub.Query\LogHub.Query.csproj" />
     <ProjectReference Include="..\Modules\LogHub.Management\LogHub.Management.csproj" />
+    <ProjectReference Include="..\Modules\LogHub.Alerting\LogHub.Alerting.csproj" />
   </ItemGroup>
 
   <ItemGroup>

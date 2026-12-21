@@ -33,6 +33,9 @@ services:
       Mongo__ConnectionString: mongodb://logsys-mongo:27017/?replicaSet=rs0&directConnection=true
       Jwt__SigningKey: ${LOGHUB_JWT_SIGNING_KEY:?Đặt LOGHUB_JWT_SIGNING_KEY trong deploy/.env}
       Seed__AdminPassword: ${LOGHUB_ADMIN_PASSWORD:-}
+      # Bot Telegram để gửi cảnh báo (tạo bằng @BotFather). Để trống thì cảnh báo chỉ hiện trên dashboard.
+      Telegram__BotToken: ${LOGHUB_TELEGRAM_BOT_TOKEN:-}
+      Alerting__DashboardUrl: ${LOGHUB_DASHBOARD_URL:-http://localhost:3000}
       Cors__Origins__0: http://localhost:3000
     ports:
       - "5080:8080"

@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 using Testcontainers.MongoDb;
@@ -29,7 +30,7 @@ public sealed class MongoCollection : ICollectionFixture<MongoFixture>
     public const string Name = "mongo";
 }
 
-public sealed class LogHubFactory(string connectionString) : WebApplicationFactory<Program>
+public sealed class LogHubFactory(string connectionString, Action<IServiceCollection>? configureServices = null) : WebApplicationFactory<Program>
 {
     public const string AdminPassword = "Test@Admin123";
     public string Database { get; } = "loghub_test_" + Guid.NewGuid().ToString("N")[..8];
@@ -45,6 +46,9 @@ public sealed class LogHubFactory(string connectionString) : WebApplicationFacto
         builder.UseSetting("Ingestion:MaxEventsPerRequest", "50");
         builder.UseSetting("Ingestion:FailedBatchDirectory", Path.Combine(Path.GetTempPath(), "loghub-failed-" + Database));
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+        builder.UseSetting("Alerting:RetrySweepInterval", "00:00:00.500");
+        if (configureServices is not null)
+            builder.ConfigureTestServices(configureServices);
     }
 
     public IMongoDatabase MongoDatabase => Services.GetRequiredService<IMongoDatabase>();

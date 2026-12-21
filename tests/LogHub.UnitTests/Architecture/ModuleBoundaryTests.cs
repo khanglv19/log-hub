@@ -14,6 +14,7 @@ public class ModuleBoundaryTests
         ["LogHub.Ingestion"] = typeof(LogHub.Ingestion.IngestionModule).Assembly,
         ["LogHub.Query"] = typeof(LogHub.Query.QueryModule).Assembly,
         ["LogHub.Management"] = typeof(LogHub.Management.ManagementModule).Assembly,
+        ["LogHub.Alerting"] = typeof(LogHub.Alerting.AlertingModule).Assembly,
     };
 
     public static TheoryData<string> ModuleNames => new(Modules.Keys);

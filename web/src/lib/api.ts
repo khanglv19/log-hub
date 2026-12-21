@@ -100,3 +100,50 @@ export type StatsOverview = {
     message: string;
   }[];
 };
+
+export type AlertRule = {
+  id: string;
+  name: string;
+  enabled: boolean;
+  app: string | null;
+  env: string | null;
+  minLevel: number;
+  contains: string | null;
+  threshold: number;
+  windowMinutes: number;
+  cooldownMinutes: number;
+  telegramChatId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastFiredAt: string | null;
+};
+
+export type AlertRuleInput = Omit<AlertRule, "id" | "createdAt" | "updatedAt" | "lastFiredAt">;
+
+export type Alert = {
+  id: string;
+  ruleId: string;
+  ruleName: string;
+  firedAt: string;
+  app: string;
+  env: string;
+  minLevel: number;
+  count: number;
+  threshold: number;
+  windowMinutes: number;
+  sampleMessage: string;
+  sampleLogId: string;
+  sampleLevel: number;
+  status: "Open" | "Acknowledged";
+  acknowledgedAt: string | null;
+  acknowledgedBy: string | null;
+  notificationStatus: "Pending" | "Sending" | "Sent" | "Failed" | "Skipped";
+  notificationAttempts: number;
+  notificationError: string | null;
+};
+
+export type AlertPage = { items: Alert[]; nextBefore: string | null; openCount: number };
+
+export type TelegramStatus = { configured: boolean; botUsername: string | null; error: string | null };
+
+export type TelegramChat = { id: string; title: string; type: string };

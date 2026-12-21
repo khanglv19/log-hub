@@ -6,6 +6,7 @@ COPY src/LogHub.Shared/LogHub.Shared.csproj src/LogHub.Shared/
 COPY src/Modules/LogHub.Ingestion/LogHub.Ingestion.csproj src/Modules/LogHub.Ingestion/
 COPY src/Modules/LogHub.Query/LogHub.Query.csproj src/Modules/LogHub.Query/
 COPY src/Modules/LogHub.Management/LogHub.Management.csproj src/Modules/LogHub.Management/
+COPY src/Modules/LogHub.Alerting/LogHub.Alerting.csproj src/Modules/LogHub.Alerting/
 COPY src/LogHub.Api/LogHub.Api.csproj src/LogHub.Api/
 RUN dotnet restore src/LogHub.Api/LogHub.Api.csproj
 COPY src/ src/

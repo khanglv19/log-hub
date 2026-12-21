@@ -3,16 +3,17 @@
 import { Activity, AppWindow, BellRing, LayoutDashboard, LogOut, Radio, ScrollText } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/lib/use-me";
+import { api } from "@/lib/api";
 
 const nav = [
   { href: "/overview", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/logs", label: "Tìm kiếm log", icon: ScrollText },
   { href: "/live", label: "Live tail", icon: Radio },
-  { href: "/alerts", label: "Cảnh báo", icon: BellRing, soon: "Giai đoạn 3" },
+  { href: "/alerts", label: "Cảnh báo", icon: BellRing, badge: true },
   { href: "/apps", label: "Ứng dụng & API key", icon: AppWindow },
 ];
 
@@ -56,19 +57,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function Nav() {
   const pathname = usePathname();
+  // Số cảnh báo đang mở, hiện cạnh mục "Cảnh báo".
+  const summary = useQuery({
+    queryKey: ["alert-summary"],
+    queryFn: () => api<{ open: number }>("/alerts/summary"),
+    refetchInterval: 30_000,
+  });
+  const openAlerts = summary.data?.open ?? 0;
   return (
     <nav className="flex-1 space-y-1 px-3">
-      {nav.map(({ href, label, icon: Icon, soon }) => {
+      {nav.map(({ href, label, icon: Icon, badge }) => {
         const active = pathname === href || pathname.startsWith(href + "/");
-        if (soon) {
-          return (
-            <div key={href} className="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-500" title={`Có ở ${soon}`}>
-              <Icon className="size-4" />
-              <span className="flex-1">{label}</span>
-              <span className="rounded bg-slate-800 px-1.5 text-[10px] text-slate-400">sắp có</span>
-            </div>
-          );
-        }
         return (
           <Link
             key={href}
@@ -79,7 +78,10 @@ function Nav() {
             )}
           >
             <Icon className="size-4" />
-            {label}
+            <span className="flex-1">{label}</span>
+            {badge && openAlerts > 0 && (
+              <span className="rounded-full bg-red-600 px-1.5 text-[11px] font-semibold text-white">{openAlerts > 99 ? "99+" : openAlerts}</span>
+            )}
           </Link>
         );
       })}
