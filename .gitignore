@@ -482,6 +482,6 @@ $RECYCLE.BIN/
 *.swp
 
 # LogHub
-failed-batches/
-logs/
+src/LogHub.Api/failed-batches/
+src/LogHub.Api/logs/
 .env
