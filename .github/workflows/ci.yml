@@ -20,6 +20,12 @@ jobs:
         run: dotnet test tests/LogHub.UnitTests --no-build -c Release
       - name: Integration test (MongoDB thật qua Testcontainers)
         run: dotnet test tests/LogHub.IntegrationTests --no-build -c Release
+      - name: Đóng gói LogHub.Serilog.Sink
+        run: dotnet pack src/LogHub.Serilog.Sink --no-build -c Release -o artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: artifacts/*.nupkg
 
   web:
     name: Dashboard (Next.js)

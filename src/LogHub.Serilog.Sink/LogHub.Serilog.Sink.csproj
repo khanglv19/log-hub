@@ -8,12 +8,21 @@
     <Description>Serilog sink gửi log theo lô tới LogHub qua HTTP.</Description>
     <PackageTags>serilog;sink;logging;loghub</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Authors>Khang</Authors>
+    <RepositoryUrl>https://github.com/khanglv19/loghub</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/khanglv19/loghub</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Serilog" Version="4.4.2" />
+    <!-- Bản thấp nhất có BatchingOptions.RetryTimeLimit, để ứng dụng dùng Serilog 4.1+ cài được mà không phải nâng. -->
+    <PackageReference Include="Serilog" Version="4.1.0" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="LogHub.UnitTests" />
