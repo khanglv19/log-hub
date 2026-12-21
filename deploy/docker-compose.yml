@@ -1,0 +1,59 @@
+# Dựng toàn bộ LogHub: docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+# Khi code hằng ngày chỉ cần MongoDB: docker compose -f deploy/docker-compose.yml up -d logsys-mongo
+name: loghub
+
+services:
+  logsys-mongo:
+    image: mongo:9.0
+    container_name: logsys-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    # Replica set một node là điều kiện để dùng Change Streams. Lần chạy đầu healthcheck tự rs.initiate.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"]
+      interval: 5s
+      timeout: 10s
+      start_period: 10s
+      retries: 20
+    restart: unless-stopped
+
+  loghub-api:
+    build:
+      context: ..
+      dockerfile: src/LogHub.Api/Dockerfile
+    container_name: loghub-api
+    depends_on:
+      logsys-mongo:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Mongo__ConnectionString: mongodb://logsys-mongo:27017/?replicaSet=rs0&directConnection=true
+      Jwt__SigningKey: ${LOGHUB_JWT_SIGNING_KEY:?Đặt LOGHUB_JWT_SIGNING_KEY trong deploy/.env}
+      Seed__AdminPassword: ${LOGHUB_ADMIN_PASSWORD:-}
+      Cors__Origins__0: http://localhost:3000
+    ports:
+      - "5080:8080"
+    volumes:
+      - api-data:/data
+    restart: unless-stopped
+
+  loghub-web:
+    build:
+      context: ../web
+    container_name: loghub-web
+    depends_on:
+      - loghub-api
+    environment:
+      LOGHUB_API_URL: http://loghub-api:8080
+      # Demo trên máy cá nhân qua http: cho phép cookie không Secure. Bỏ dòng này khi chạy sau HTTPS.
+      LOGHUB_INSECURE_COOKIES: "true"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  api-data:
