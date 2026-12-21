@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import { useMe } from "@/lib/use-me";
 
 const nav = [
-  { href: "/overview", label: "Tổng quan", icon: LayoutDashboard, soon: "Giai đoạn 2" },
+  { href: "/overview", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/logs", label: "Tìm kiếm log", icon: ScrollText },
-  { href: "/live", label: "Live tail", icon: Radio, soon: "Giai đoạn 2" },
+  { href: "/live", label: "Live tail", icon: Radio },
   { href: "/alerts", label: "Cảnh báo", icon: BellRing, soon: "Giai đoạn 3" },
   { href: "/apps", label: "Ứng dụng & API key", icon: AppWindow },
 ];

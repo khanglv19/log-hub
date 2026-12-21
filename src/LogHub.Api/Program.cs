@@ -29,7 +29,7 @@ builder.Services.AddLogHubMongo();
 // Bốn module của Modular Monolith (Alerting sẽ thêm ở giai đoạn 3).
 builder.Services.AddManagementModule(builder.Configuration);
 builder.Services.AddIngestionModule(builder.Configuration);
-builder.Services.AddQueryModule();
+builder.Services.AddQueryModule(builder.Configuration);
 
 // ---- Xác thực người dùng dashboard bằng JWT ----
 var jwt = builder.Configuration.GetSection(JwtOptions.Section).Get<JwtOptions>() ?? new JwtOptions();

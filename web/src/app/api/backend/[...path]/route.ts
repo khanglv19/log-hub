@@ -21,6 +21,8 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/backend/[..
       method: request.method,
       headers: hasBody ? { "content-type": request.headers.get("content-type") ?? "application/json" } : {},
       body,
+      // Trình duyệt đóng trang thì hủy luôn kết nối tới API (quan trọng với live tail).
+      signal: request.signal,
     });
   } catch {
     return NextResponse.json({ detail: "Không kết nối được LogHub API." }, { status: 502 });
@@ -30,9 +32,18 @@ async function forward(request: NextRequest, ctx: RouteContext<"/api/backend/[..
     return NextResponse.json({ detail: "Phiên đăng nhập đã hết hạn." }, { status: 401 });
   }
 
+  const contentType = res.headers.get("content-type") ?? "application/json";
+  if (contentType.startsWith("text/event-stream")) {
+    // Live tail: chuyển thẳng luồng Server-Sent Events, không gom vào bộ nhớ.
+    return new Response(res.body, {
+      status: res.status,
+      headers: { "content-type": contentType, "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" },
+    });
+  }
+
   return new NextResponse(res.status === 204 ? null : await res.arrayBuffer(), {
     status: res.status,
-    headers: { "content-type": res.headers.get("content-type") ?? "application/json" },
+    headers: { "content-type": contentType },
   });
 }
 

@@ -24,7 +24,7 @@ export function LoginForm() {
     if (res.ok) {
       const next = params.get("next");
       // Chỉ chuyển tới đường dẫn nội bộ, tránh open redirect.
-      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/logs";
+      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next : "/overview";
       return;
     }
     const body = await res.json().catch(() => null);

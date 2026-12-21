@@ -8,3 +8,13 @@
 body {
   @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
 }
+
+/* Dòng log mới trong live tail sáng lên rồi nhạt dần. */
+@keyframes flash {
+  from {
+    background-color: rgb(59 130 246 / 0.15);
+  }
+  to {
+    background-color: transparent;
+  }
+}

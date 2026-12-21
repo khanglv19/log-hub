@@ -8,7 +8,7 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (pathname === "/login") {
-    return loggedIn ? NextResponse.redirect(new URL("/logs", request.url)) : NextResponse.next();
+    return loggedIn ? NextResponse.redirect(new URL("/overview", request.url)) : NextResponse.next();
   }
 
   if (!loggedIn) {

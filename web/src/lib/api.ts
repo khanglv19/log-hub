@@ -82,3 +82,21 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
 
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
+
+export type StatsOverview = {
+  from: string;
+  to: string;
+  bucketMinutes: number;
+  series: { time: string; counts: number[] }[];
+  totals: number[];
+  apps: { app: string; total: number; warnings: number; errors: number }[];
+  topErrors: {
+    templateHash: string;
+    app: string;
+    level: number;
+    levelName: string;
+    count: number;
+    lastSeen: string;
+    message: string;
+  }[];
+};
