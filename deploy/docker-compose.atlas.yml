@@ -1,0 +1,44 @@
+# Chạy LogHub với MongoDB Atlas thay cho MongoDB trong Docker (xem docs/deploy-atlas.md):
+#   docker compose -f deploy/docker-compose.atlas.yml --env-file deploy/.env up -d --build
+name: loghub-atlas
+
+services:
+  loghub-api:
+    build:
+      context: ..
+      dockerfile: src/LogHub.Api/Dockerfile
+    container_name: loghub-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Mongo__ConnectionString: ${LOGHUB_MONGO_URI:?Đặt LOGHUB_MONGO_URI (chuỗi kết nối Atlas) trong deploy/.env}
+      Mongo__Database: ${LOGHUB_MONGO_DATABASE:-loghub}
+      Jwt__SigningKey: ${LOGHUB_JWT_SIGNING_KEY:?Đặt LOGHUB_JWT_SIGNING_KEY trong deploy/.env}
+      Seed__AdminPassword: ${LOGHUB_ADMIN_PASSWORD:-}
+      Telegram__BotToken: ${LOGHUB_TELEGRAM_BOT_TOKEN:-}
+      Alerting__DashboardUrl: ${LOGHUB_DASHBOARD_URL:-http://localhost:3000}
+      Cors__Origins__0: ${LOGHUB_DASHBOARD_URL:-http://localhost:3000}
+      # Atlas Free giới hạn 100 thao tác/giây: ghi theo lô lớn hơn, thưa hơn.
+      Ingestion__FlushInterval: "00:00:03"
+      Ingestion__LogsPerSecondPerKey: "500"
+      Ingestion__BurstPerKey: "2000"
+    ports:
+      - "5080:8080"
+    volumes:
+      - api-data:/data
+    restart: unless-stopped
+
+  loghub-web:
+    build:
+      context: ../web
+    container_name: loghub-web
+    depends_on:
+      - loghub-api
+    environment:
+      LOGHUB_API_URL: http://loghub-api:8080
+      LOGHUB_INSECURE_COOKIES: ${LOGHUB_INSECURE_COOKIES:-true}
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  api-data:

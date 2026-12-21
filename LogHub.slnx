@@ -17,4 +17,7 @@
     <Project Path="tests/LogHub.IntegrationTests/LogHub.IntegrationTests.csproj" />
     <Project Path="tests/LogHub.UnitTests/LogHub.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/LogHub.LoadTest/LogHub.LoadTest.csproj" />
+  </Folder>
 </Solution>
