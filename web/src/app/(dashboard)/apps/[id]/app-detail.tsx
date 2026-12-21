@@ -225,6 +225,15 @@ function CreateKeyDialog({ app, onClose }: { app: App; onClose: () => void }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState({ name: "", env: "production" });
   const [copied, setCopied] = useState(false);
+  const [nameMissing, setNameMissing] = useState(false);
+
+  const submit = () => {
+    if (!form.name.trim()) {
+      setNameMissing(true);
+      return;
+    }
+    create.mutate();
+  };
 
   const create = useMutation({
     mutationFn: () => api<{ key: ApiKey; rawKey: string }>(`/apps/${app.id}/keys`, { method: "POST", json: form }),
@@ -274,15 +283,25 @@ function CreateKeyDialog({ app, onClose }: { app: App; onClose: () => void }) {
           <Button variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !form.name}>
+          <Button onClick={submit} disabled={create.isPending}>
             <KeyRound className="size-4" /> {create.isPending ? "Đang tạo…" : "Tạo key"}
           </Button>
         </>
       }
     >
       {create.error && !errors && <ErrorBox>{create.error.message}</ErrorBox>}
-      <Field label="Tên key" hint="Để nhận ra key dùng ở đâu, vd: Máy tính cửa hàng." error={errors?.name?.[0]}>
-        <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
+      <Field label="Tên key" hint="Để nhận ra key dùng ở đâu, vd: Máy tính cửa hàng." error={nameMissing ? "Nhập tên key trước khi tạo." : errors?.name?.[0]}>
+        <Input
+          value={form.name}
+          onChange={(e) => {
+            setForm({ ...form, name: e.target.value });
+            setNameMissing(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") submit();
+          }}
+          autoFocus
+        />
       </Field>
       <Field label="Môi trường" hint="Key production bắt đầu bằng lh_live_, môi trường khác bằng lh_test_." error={errors?.env?.[0]}>
         <Select value={form.env} onChange={(e) => setForm({ ...form, env: e.target.value })}>
