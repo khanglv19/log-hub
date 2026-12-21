@@ -147,3 +147,13 @@ export type AlertPage = { items: Alert[]; nextBefore: string | null; openCount: 
 export type TelegramStatus = { configured: boolean; botUsername: string | null; error: string | null };
 
 export type TelegramChat = { id: string; title: string; type: string };
+
+export type UserItem = {
+  id: string;
+  username: string;
+  displayName: string;
+  role: "Admin" | "Viewer";
+  isActive: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+};

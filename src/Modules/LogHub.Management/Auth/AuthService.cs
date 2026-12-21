@@ -88,7 +88,7 @@ internal sealed class AuthService(
         return user is null ? null : ToDto(user);
     }
 
-    private async Task<AuthResponse> IssueAsync(UserDocument user, CancellationToken ct)
+    public async Task<AuthResponse> IssueAsync(UserDocument user, CancellationToken ct)
     {
         var now = clock.GetUtcNow().UtcDateTime;
         var access = tokens.CreateAccessToken(user);

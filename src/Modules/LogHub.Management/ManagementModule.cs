@@ -1,6 +1,7 @@
 using LogHub.Management.Apps;
 using LogHub.Management.Auth;
 using LogHub.Management.Infrastructure;
+using LogHub.Management.Users;
 using LogHub.Shared.Contracts;
 using LogHub.Shared.Mongo;
 using Microsoft.AspNetCore.Identity;
@@ -29,6 +30,7 @@ public static class ManagementModule
         services.AddSingleton<IPasswordHasher<UserDocument>, PasswordHasher<UserDocument>>();
         services.AddSingleton<TokenService>();
         services.AddSingleton<AuthService>();
+        services.AddSingleton<UserService>();
         services.AddHostedService<AdminSeeder>();
         return services;
     }
@@ -40,6 +42,7 @@ public static class ManagementModule
     {
         AuthEndpoints.Map(routes);
         AppEndpoints.Map(routes);
+        UserEndpoints.Map(routes);
         return routes;
     }
 }

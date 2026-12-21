@@ -1,10 +1,11 @@
 "use client";
 
-import { Activity, AppWindow, BellRing, LayoutDashboard, LogOut, Radio, ScrollText } from "lucide-react";
+import { Activity, AppWindow, BellRing, KeyRound, LayoutDashboard, LogOut, Radio, ScrollText, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
+import { ChangePasswordDialog } from "@/components/change-password";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/lib/use-me";
 import { api } from "@/lib/api";
@@ -15,12 +16,14 @@ const nav = [
   { href: "/live", label: "Live tail", icon: Radio },
   { href: "/alerts", label: "Cảnh báo", icon: BellRing, badge: true },
   { href: "/apps", label: "Ứng dụng & API key", icon: AppWindow },
+  { href: "/users", label: "Người dùng", icon: Users, adminOnly: true },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { data: me } = useMe();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [changingPassword, setChangingPassword] = useState(false);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -43,9 +46,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="text-xs text-slate-500">
             {me?.username} · {me?.role === "Admin" ? "Quản trị" : me?.role === "Viewer" ? "Chỉ xem" : ""}
           </div>
-          <button onClick={logout} className="mt-3 flex items-center gap-2 text-xs text-slate-400 hover:text-white">
-            <LogOut className="size-3.5" /> Đăng xuất
-          </button>
+          <div className="mt-3 flex gap-4">
+            <button onClick={() => setChangingPassword(true)} className="flex items-center gap-2 text-xs text-slate-400 hover:text-white">
+              <KeyRound className="size-3.5" /> Đổi mật khẩu
+            </button>
+            <button onClick={logout} className="flex items-center gap-2 text-xs text-slate-400 hover:text-white">
+              <LogOut className="size-3.5" /> Đăng xuất
+            </button>
+          </div>
+          {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
         </div>
       </aside>
       <main className="min-w-0 flex-1 bg-slate-50 dark:bg-slate-950">
@@ -64,9 +73,10 @@ function Nav() {
     refetchInterval: 30_000,
   });
   const openAlerts = summary.data?.open ?? 0;
+  const isAdmin = useMe().data?.role === "Admin";
   return (
     <nav className="flex-1 space-y-1 px-3">
-      {nav.map(({ href, label, icon: Icon, badge }) => {
+      {nav.filter((item) => !item.adminOnly || isAdmin).map(({ href, label, icon: Icon, badge }) => {
         const active = pathname === href || pathname.startsWith(href + "/");
         return (
           <Link
