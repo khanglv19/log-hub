@@ -9,8 +9,8 @@
     <PackageTags>serilog;sink;logging;loghub</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Authors>Khang</Authors>
-    <RepositoryUrl>https://github.com/khanglv19/loghub</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/khanglv19/loghub</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/khanglv19/log-hub</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/khanglv19/log-hub</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 

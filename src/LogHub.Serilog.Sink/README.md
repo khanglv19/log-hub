@@ -1,6 +1,6 @@
 # LogHub.Serilog.Sink
 
-Serilog sink gửi log theo lô tới [LogHub](https://github.com/khanglv19/loghub).
+Serilog sink gửi log theo lô tới [LogHub](https://github.com/khanglv19/log-hub).
 
 ```csharp
 Log.Logger = new LoggerConfiguration()

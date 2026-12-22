@@ -20,7 +20,7 @@ const cover = [
     ["Tác giả", "Khang"],
     ["Ngày", "21/12/2026"],
     ["Phiên bản", "1.0 (hoàn thành 4 giai đoạn)"],
-    ["Mã nguồn", "https://github.com/khanglv19/loghub"],
+    ["Mã nguồn", "https://github.com/khanglv19/log-hub"],
   ].map(([k, v]) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: [new TextRun({ text: `${k}: `, font: FONT, size: 22, bold: true }), new TextRun({ text: v, font: FONT, size: 22 })] })),
   pageBreak(),
   new Paragraph({ children: [new TextRun({ text: "Mục lục", font: FONT, size: 32, bold: true, color: "1E3A8A" })], spacing: { after: 200 } }),
@@ -145,7 +145,7 @@ add(table(["Module", "Trách nhiệm", "API chính", "Tiến trình nền"], [
 ], [1, 2.2, 2.2, 1.4]));
 add(P("Ví dụ về cách các module \"nói chuyện\" mà không phụ thuộc nhau: Ingestion cần kiểm tra API key, nhưng API key thuộc Management. Ingestion chỉ biết interface `IApiKeyValidator` (nằm ở Shared); Management cài đặt interface đó và đăng ký vào hệ thống. Test `ModuleBoundaryTests` sẽ báo đỏ nếu ai đó lỡ tham chiếu thẳng module khác."));
 add(H2("4.4. Cấu trúc thư mục"));
-add(code(`loghub/
+add(code(`log-hub/
 ├─ src/
 │  ├─ LogHub.Api/               Host: Program.cs, cấu hình, xác thực, Dockerfile
 │  ├─ LogHub.Shared/            MongoDB, LogDocument, hợp đồng dùng chung
@@ -498,7 +498,7 @@ add(H2("10.2. Cách 1: Chạy toàn bộ bằng Docker (khuyên dùng)"));
 add(P("Mở **PowerShell** (bấm phím Windows, gõ PowerShell, Enter) và làm lần lượt:"));
 add(H3("Bước 1. Tải mã nguồn"));
 add(code(`cd D:\\Workspace\\Personal\\Coding
-git clone https://github.com/khanglv19/loghub.git LogHub
+git clone https://github.com/khanglv19/log-hub.git LogHub
 cd LogHub`));
 add(H3("Bước 2. Tạo file cấu hình .env"));
 add(code(`copy deploy\\.env.example deploy\\.env
